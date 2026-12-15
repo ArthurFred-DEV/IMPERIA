@@ -1,0 +1,40 @@
+version: 2
+
+models:
+  - name: auditoria_bronze
+    description: >
+      Camada Bronze de auditorias anti-alucinação (Audits). Ingestão incremental da tabela bruta "Audit",
+      traduzindo a fase de validação e padronizando todas as métricas de penalidade e scores como valores
+      numéricos de 2 casas decimais através da macro format_numeric.
+    columns:
+      - name: auditoria_id
+        description: "Identificador único da avaliação de auditoria (CUID)."
+        data_tests:
+          - unique
+          - not_null
+      - name: turno_id
+        description: "Chave estrangeira que referencia o turno avaliado em turnos_bronze."
+        data_tests:
+          - not_null
+      - name: fase
+        description: "Fase da auditoria ('RASCUNHO DE AUDITORIA' para DRAFT e 'AUDITORIA FINAL' para FINAL)."
+      - name: total
+        description: "Score total de alucinação calculado na origem, padronizado como numérico com 2 casas decimais via format_numeric."
+      - name: anacronismo
+        description: "Penalidade numérica (2 casas decimais) referente à detecção de termos modernos ou incompatíveis com Aethelgard."
+      - name: causalidade
+        description: "Penalidade numérica (2 casas decimais) referente a violações de coerência causal ou efeito borboleta."
+      - name: fundamentacao
+        description: "Penalidade numérica (2 casas decimais) de groundedness por afirmações sem suporte no contexto recuperado."
+      - name: marco_historico
+        description: "Penalidade numérica (2 casas decimais) por contradição ou omissão perante os marcos históricos ativos."
+      - name: pontuacao_juiz
+        description: "Score numérico (2 casas decimais) atribuído pelo modelo avaliador independente (LLM Judge)."
+      - name: violacao_grave
+        description: "Flag booleana (hardViolation) indicando se ocorreu falha severa que exige regeneração."
+      - name: evidencias
+        description: "Array JSONB listando as evidências textuais e regras acionadas durante a auditoria."
+      - name: juiz_bruto
+        description: "Objeto JSONB contendo o retorno bruto do LLM Judge."
+      - name: created_at
+        description: "Data e hora de execução da auditoria (watermark incremental)."

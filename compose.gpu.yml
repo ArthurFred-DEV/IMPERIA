@@ -1,0 +1,11 @@
+# Override opcional: Ollama na GPU NVIDIA (Docker Desktop + WSL2), usado no benchmark local.
+# Uso: docker compose -f compose.yml -f compose.gpu.yml up -d
+services:
+  ollama:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

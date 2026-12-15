@@ -1,0 +1,20 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: #100c09; min-height: 100dvh; display: grid; place-items: center; }
+.game-container { width: min(100vw, 177.77778dvh); aspect-ratio: 16/9; }
+canvas { display: block; width: 100%; height: 100%; background: url("/assets/gabinete.jpg") center / cover; }
+@media (max-aspect-ratio: 4/5) {
+  .game-container { width: 100vw; height: 100dvh; aspect-ratio: auto; min-height: 520px; }
+  canvas { background-size: 100% auto; }
+  .office-heading { left: 5%; top: 4%; width: 90%; padding: 12px; }
+  .office-heading h1 { font-size: 22px; }
+  .office-indicators { justify-content: space-between; gap: 6px; }
+  .office-heading > p:not(.office-eyebrow), .office-indicators dt { font-size: 12px; }
+  .office-mode { top: auto; left: 5%; bottom: 4%; right: auto; max-width: none; }
+  .office-paper { top: calc(50% + 5cqw); height: 15cqw; }
+  .office-paper-hint { top: calc(50% + 21cqw); }
+  .office-footer { left: 5%; right: 5%; bottom: 4%; flex-direction: column; align-items: end; }
+  .office-footer p { max-width: none; margin-bottom: 14px; font-size: 14px; }
+  .office-mode, .office-footer button, .office-paper-hint { font-size: 13px !important; }
+  .office-mode { z-index: 1; }
+  .office-dialog { width: 96vw; }
+}

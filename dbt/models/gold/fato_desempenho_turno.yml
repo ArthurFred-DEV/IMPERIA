@@ -1,0 +1,99 @@
+version: 2
+
+models:
+  - name: fato_desempenho_turno
+    description: >
+      Tabela Fato transacional de desempenho por turno (grão: 1 linha por turno de uma partida).
+      Unifica a progressão socioeconômica de Aethelgard (indicadores antes, depois e deltas),
+      as escolhas políticas do jogador (decreto e decisão), e as avaliações de auditoria anti-alucinação
+      em suas fases DRAFT (pré-reparo) e FINAL (pós-reparo), incluindo a redução obtida pelo auto-reparo.
+    columns:
+      - name: turno_id
+        description: "Chave primária única do turno."
+        data_tests:
+          - unique
+          - not_null
+      - name: run_id
+        description: "Chave estrangeira referenciando a partida em fato_resumo_partida."
+        data_tests:
+          - not_null
+      - name: numero_turno
+        description: "Número sequencial ordinal do turno na partida (1 a 15)."
+        data_tests:
+          - not_null
+      - name: decreto_lei
+        description: "Nome oficial do decreto apresentado no turno traduzido para português."
+      - name: cenario_run
+        description: "Cenário da partida ('BASE', 'GEADA', 'FRONTEIRA')."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['BASE', 'GEADA', 'FRONTEIRA']
+      - name: modo_rag
+        description: "Braço experimental de RAG ('NO_RAG', 'SHAM_RAG', 'RAG')."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['NO_RAG', 'SHAM_RAG', 'RAG']
+      - name: decisao_usuario
+        description: "Decisão tomada pelo jogador ou política ('APROVAR', 'NEGOCIAR', 'REJEITAR', '(N/A)')."
+      - name: status_turno
+        description: "Status de conclusão do turno ('CONCLUIDO', 'PENDENTE')."
+      - name: economia_anterior
+        description: "Valor numérico do indicador Economia antes da decisão."
+      - name: economia_posterior
+        description: "Valor numérico do indicador Economia após a resolução do turno."
+      - name: delta_economia
+        description: "Variação líquida de Economia no turno, ou NULL se estado posterior for nulo/0."
+      - name: estabilidade_anterior
+        description: "Valor numérico do indicador Estabilidade antes da decisão."
+      - name: estabilidade_posterior
+        description: "Valor numérico do indicador Estabilidade após a resolução do turno."
+      - name: delta_estabilidade
+        description: "Variação líquida de Estabilidade no turno, ou NULL se estado posterior for nulo/0."
+      - name: bem_estar_anterior
+        description: "Valor numérico do indicador Bem-Estar antes da decisão."
+      - name: bem_estar_posterior
+        description: "Valor numérico do indicador Bem-Estar após a resolução do turno."
+      - name: delta_bem_estar
+        description: "Variação líquida de Bem-Estar no turno, ou NULL se estado posterior for nulo/0."
+      - name: apoio_popular_anterior
+        description: "Valor numérico do indicador Apoio Popular antes da decisão."
+      - name: apoio_popular_posterior
+        description: "Valor numérico do indicador Apoio Popular após a resolução do turno."
+      - name: delta_apoio_popular
+        description: "Variação líquida de Apoio Popular no turno, ou NULL se estado posterior for nulo/0."
+      - name: delta_total_turno
+        description: "Soma consolidada dos deltas dos 4 indicadores no turno, ou NULL se estado posterior for nulo/0."
+      - name: score_alucinacao_draft
+        description: "Score Composto de Alucinação H antes do reparo (fase DRAFT)."
+      - name: classificacao_draft
+        description: "Classificação por bandas de risco no DRAFT ('VERDE', 'AMARELO', 'VERMELHO')."
+      - name: violacao_grave_draft
+        description: "Flag booleana indicando se ocorreu violação dura no DRAFT."
+      - name: qtd_evidencias_draft
+        description: "Quantidade de evidências apontadas pelo auditor no DRAFT."
+      - name: score_anacronismo_draft
+        description: "Penalidade por anacronismo no DRAFT."
+      - name: score_causalidade_draft
+        description: "Penalidade por quebra causal no DRAFT."
+      - name: score_fundamentacao_draft
+        description: "Penalidade por falta de fundamentação/groundedness no DRAFT."
+      - name: score_marco_historico_draft
+        description: "Penalidade por incoerência com marcos históricos no DRAFT."
+      - name: score_pontuacao_juiz_draft
+        description: "Score de inconsistência atribuído pelo LLM Judge no DRAFT."
+      - name: score_alucinacao_final
+        description: "Score Composto de Alucinação H após o reparo (fase FINAL)."
+      - name: classificacao_final
+        description: "Classificação por bandas de risco na auditoria FINAL ('VERDE', 'AMARELO', 'VERMELHO')."
+      - name: violacao_grave_final
+        description: "Flag booleana indicando se permaneceu violação dura após o reparo."
+      - name: qtd_evidencias_final
+        description: "Quantidade de evidências apontadas pelo auditor na fase FINAL."
+      - name: reducao_alucinacao_pos_reparo
+        description: "Redução líquida do score de alucinação obtida pelo mecanismo de reparo (score_draft - score_final)."
+      - name: duracao_turno_segundos
+        description: "Duração do turno em segundos."

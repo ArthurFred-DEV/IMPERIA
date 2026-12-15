@@ -1,0 +1,49 @@
+version: 2
+
+models:
+  - name: auditoria_silver
+    description: >
+      Camada Silver de auditoria anti-alucinação (Audits). Consolida os scores numéricos componentes vindos
+      da bronze, calcula o Índice Composto de Alucinação H (0.20*A + 0.20*C + 0.20*G + 0.20*M + 0.20*J),
+      classifica o desempenho em bandas (VERDE, AMARELO, VERMELHO) e contabiliza a quantidade de evidências.
+    columns:
+      - name: auditoria_id
+        description: "Chave primária única da auditoria."
+        data_tests:
+          - unique
+          - not_null
+      - name: turno_id
+        description: "Chave estrangeira referenciando o turno avaliado em turnos_silver."
+        data_tests:
+          - not_null
+      - name: fase
+        description: "Fase da auditoria ('RASCUNHO DE AUDITORIA' ou 'AUDITORIA FINAL')."
+      - name: is_auditoria_final
+        description: "Flag booleana que retorna TRUE quando o registro corresponde à auditoria pós-reparo ('AUDITORIA FINAL')."
+      - name: score_total_original
+        description: "Score total bruto vindo do auditor na origem (numérico com 2 casas decimais)."
+      - name: score_anacronismo
+        description: "Score numérico de penalidade por anacronismo (2 casas decimais)."
+      - name: score_causalidade
+        description: "Score numérico de penalidade por violação causal ou falha no efeito borboleta (2 casas decimais)."
+      - name: score_fundamentacao
+        description: "Score numérico de penalidade por falta de fundamentação/groundedness nas memórias (2 casas decimais)."
+      - name: score_marco_historico
+        description: "Score numérico de penalidade por incoerência com marcos históricos canônicos (2 casas decimais)."
+      - name: score_pontuacao_juiz
+        description: "Score numérico de inconsistência derivado da avaliação do LLM Judge (2 casas decimais)."
+      - name: score_alucinacao_composto
+        description: "Índice composto de alucinação H (0.20*A + 0.20*C + 0.20*G + 0.20*M + 0.20*J) arredondado em 2 casas decimais."
+      - name: classificacao_desempenho
+        description: "Classificação qualitativa de desempenho ('VERDE' para H = 0, 'AMARELO' para 0 < H <= 25, 'VERMELHO' para H > 25)."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['VERDE', 'AMARELO', 'VERMELHO']
+      - name: violacao_grave
+        description: "Flag booleana indicando a ocorrência de violação dura (hard violation)."
+      - name: qtd_evidencias
+        description: "Quantidade de apontamentos/evidências registrados no array de auditoria."
+      - name: data_inclusao
+        description: "Timestamp de processamento e inclusão do registro na camada Silver."

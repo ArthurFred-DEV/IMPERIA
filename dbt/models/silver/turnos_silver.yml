@@ -1,0 +1,89 @@
+version: 2
+
+models:
+  - name: turnos_silver
+    description: >
+      Camada Silver de turnos (Turns). Traduz decretos, decisões e status do turno, desaninha os indicadores
+      de estado anterior e estado posterior via format_numeric, calcula os deltas de cada indicador (retornando
+      NULL quando o estado posterior é nulo/0) e descompacta os campos textuais da proposta e do desfecho
+      aplicando a macro to_upper.
+    columns:
+      - name: turno_id
+        description: "Chave primária única do turno."
+        data_tests:
+          - unique
+          - not_null
+      - name: run_id
+        description: "Chave estrangeira referenciando a partida em runs_silver."
+        data_tests:
+          - not_null
+      - name: numero_turno
+        description: "Número ordinal do turno na linha do tempo da partida (1 a 15)."
+        data_tests:
+          - not_null
+      - name: decreto_lei
+        description: "Nome oficial traduzido do decreto em Aethelgard (ex: 'MERCADO COMUNAL', 'PACTO DE SEGURANCA DAS MINAS')."
+      - name: decisao_usuario
+        description: "Decisão do jogador/política traduzida para português ('APROVAR', 'NEGOCIAR', 'REJEITAR')."
+      - name: status_turno
+        description: "Status do turno traduzido para português ('CONCLUIDO', 'PENDENTE')."
+      - name: economia_anterior
+        description: "Valor numérico (2 casas decimais via format_numeric) de Economia antes da decisão do turno."
+      - name: bem_estar_anterior
+        description: "Valor numérico (2 casas decimais via format_numeric) de Bem-Estar antes da decisão do turno."
+      - name: estabilidade_anterior
+        description: "Valor numérico (2 casas decimais via format_numeric) de Estabilidade antes da decisão do turno."
+      - name: apoio_popular_anterior
+        description: "Valor numérico (2 casas decimais via format_numeric) de Apoio Popular antes da decisão do turno."
+      - name: estado_anterior
+        description: "Objeto JSONB original contendo o estado anterior do turno."
+      - name: economia_posterior
+        description: "Valor numérico (2 casas decimais via format_numeric) de Economia após a resolução do turno."
+      - name: bem_estar_posterior
+        description: "Valor numérico (2 casas decimais via format_numeric) de Bem-Estar após a resolução do turno."
+      - name: estabilidade_posterior
+        description: "Valor numérico (2 casas decimais via format_numeric) de Estabilidade após a resolução do turno."
+      - name: apoio_popular_posterior
+        description: "Valor numérico (2 casas decimais via format_numeric) de Apoio Popular após a resolução do turno."
+      - name: estado_posterior
+        description: "Objeto JSONB original contendo o estado posterior do turno."
+      - name: delta_economia
+        description: "Variação líquida de Economia no turno (economia_posterior - economia_anterior), ou NULL caso o estado posterior seja nulo/0."
+      - name: delta_bem_estar
+        description: "Variação líquida de Bem-Estar no turno (bem_estar_posterior - bem_estar_anterior), ou NULL caso o estado posterior seja nulo/0."
+      - name: delta_estabilidade
+        description: "Variação líquida de Estabilidade no turno (estabilidade_posterior - estabilidade_anterior), ou NULL caso o estado posterior seja nulo/0."
+      - name: delta_apoio_popular
+        description: "Variação líquida de Apoio Popular no turno (apoio_popular_posterior - apoio_popular_anterior), ou NULL caso o estado posterior seja nulo/0."
+      - name: delta_total_turno
+        description: "Soma algébrica das variações dos 4 indicadores no turno, ou NULL caso o estado posterior seja nulo/0."
+      - name: proposta_titulo
+        description: "Título da proposta de decreto extraído do JSONB e padronizado via macro to_upper."
+      - name: proposta_descricao
+        description: "Descrição da proposta de decreto extraída do JSONB e padronizada via macro to_upper."
+      - name: proposta_mensagem_governo
+        description: "Mensagem do governo na proposta extraída do JSONB e padronizada via macro to_upper."
+      - name: proposta_reacao_guildas
+        description: "Reação das guildas na proposta extraída do JSONB e padronizada via macro to_upper."
+      - name: proposta_reacao_assembleia
+        description: "Reação da assembleia na proposta extraída do JSONB e padronizada via macro to_upper."
+      - name: referencias_memoria_resposta
+        description: "Referências de memória da proposta extraídas do JSONB e padronizadas via macro to_upper."
+      - name: proposta
+        description: "Objeto JSONB original da proposta do turno."
+      - name: desfecho_manchete
+        description: "Manchete do desfecho narrativo extraída do JSONB e padronizada via macro to_upper."
+      - name: desfecho_narrativa
+        description: "Narrativa do desfecho extraída do JSONB e padronizada via macro to_upper."
+      - name: desfecho_reacao_guildas
+        description: "Reação das guildas no desfecho extraída do JSONB e padronizada via macro to_upper."
+      - name: desfecho_reacao_assembleia
+        description: "Reação da assembleia no desfecho extraída do JSONB e padronizada via macro to_upper."
+      - name: desfecho
+        description: "Objeto JSONB original do desfecho do turno."
+      - name: data_inclusao
+        description: "Timestamp de processamento e inclusão do registro na camada Silver."
+      - name: completed_at
+        description: "Timestamp de conclusão do turno."
+      - name: duracao_turno_segundos
+        description: "Tempo de duração do turno em segundos (completed_at - created_at)."

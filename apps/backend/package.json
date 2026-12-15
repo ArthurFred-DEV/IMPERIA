@@ -1,0 +1,44 @@
+{
+  "name": "@imperia/backend",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/server.js",
+    "lint": "eslint src --ext .ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "prisma:generate": "prisma generate",
+    "prisma:push": "prisma db push",
+    "prisma:migrate:dev": "prisma migrate dev",
+    "prisma:migrate:deploy": "prisma migrate deploy",
+    "prisma:migrate:status": "prisma migrate status",
+    "prisma:migrate:baseline": "prisma migrate resolve --applied 20260819000000_init",
+    "prisma:studio": "prisma studio",
+    "db:migrate:dev": "prisma migrate dev",
+    "db:migrate": "prisma migrate deploy",
+    "db:migrate:status": "prisma migrate status",
+    "db:migrate:baseline": "prisma migrate resolve --applied 20260819000000_init",
+    "db:studio": "prisma studio",
+    "benchmark": "tsx src/scripts/run-benchmark.ts",
+    "export:calibration": "tsx src/scripts/export-calibration.ts",
+    "export:benchmark": "tsx src/scripts/export-benchmark.ts",
+    "analyze:tcc": "python ../../analyze_tcc.py",
+    "test": "tsx --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@fastify/cors": "^10.0.1",
+    "@fastify/rate-limit": "^10.1.0",
+    "@imperia/shared": "file:../../packages/shared",
+    "@prisma/client": "^6.5.0",
+    "fastify": "^5.2.1",
+    "redis": "^4.7.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.11",
+    "prisma": "^6.5.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2"
+  }
+}

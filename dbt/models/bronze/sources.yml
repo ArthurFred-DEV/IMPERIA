@@ -1,0 +1,12 @@
+version: 2
+
+sources:
+  - name: imperia_raw
+    schema: public
+    tables:
+      - name: Run
+      - name: Turn
+      - name: Audit
+      - name: TelemetryEvent
+      - name: GenerationAttempt
+      - name: MemoryChunk

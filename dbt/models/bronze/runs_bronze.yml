@@ -1,0 +1,40 @@
+version: 2
+
+models:
+  - name: runs_bronze
+    description: >
+      Camada Bronze de partidas (Runs). Realiza a ingestão incremental a partir da tabela bruta "Run",
+      aplicando higienização textual (clean_string) em campos categóricos e traduzindo as chaves do JSONB
+      de indicadores para o português via rename_jsonb_keys.
+    columns:
+      - name: run_id
+        description: "Identificador único da partida (CUID gerado na aplicação)."
+        data_tests:
+          - unique
+          - not_null
+      - name: cenario_run
+        description: "Cenário inicial de simulação padronizado em maiúsculas (BASE, GEADA, FRONTEIRA)."
+        data_tests:
+          - not_null
+      - name: modo_rag
+        description: "Modo experimental de recuperação de memória higienizado (NORAG, SHAMRAG, RAG)."
+        data_tests:
+          - not_null
+      - name: status_run
+        description: "Status atual ou final da partida em maiúsculas (ACTIVE, VICTORY, DEFEAT, ENDED)."
+        data_tests:
+          - not_null
+      - name: turno_atual
+        description: "Número inteiro indicando o turno atual alcançado pela partida (0 a 15)."
+      - name: indicadores
+        description: "Objeto JSONB contendo os 4 indicadores socioeconômicos com chaves traduzidas (economia, estabilidade, bem_estar, apoio_popular)."
+      - name: configuracao_modelo
+        description: "Objeto JSONB contendo os hiperparâmetros e metadados de configuração da LLM."
+      - name: benchmark_job_id
+        description: "Identificador do job de benchmark automatizado ao qual a partida pertence (nulo em partidas avulsas)."
+      - name: seed
+        description: "Semente numérica inteira utilizada para reprodutibilidade determinística."
+      - name: created_at
+        description: "Data e hora de criação da partida (timestamp)."
+      - name: updated_at
+        description: "Data e hora da última atualização da partida (watermark incremental)."

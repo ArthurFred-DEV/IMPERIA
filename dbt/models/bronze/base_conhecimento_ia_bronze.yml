@@ -1,0 +1,31 @@
+version: 2
+
+models:
+  - name: base_conhecimento_ia_bronze
+    description: >
+      Camada Bronze da base de conhecimento e memória contextual (MemoryChunk). Armazena os fragmentos
+      textuais da memória dual-layer (canônica, recente, episódica) e seus respectivos embeddings vetoriais.
+    columns:
+      - name: memoria_id
+        description: "Identificador único do fragmento de memória (CUID)."
+        data_tests:
+          - unique
+          - not_null
+      - name: run_id
+        description: "Chave estrangeira que referencia a partida em runs_bronze."
+        data_tests:
+          - not_null
+      - name: tipo_memoria
+        description: "Classificação da camada de memória traduzida ('CANONICO', 'EPISODICO', 'RECENTE')."
+      - name: numero_turno
+        description: "Número do turno que originou a memória higienizado via check_zero."
+      - name: conteudo
+        description: "Texto completo do fragmento de memória armazenado para recuperação no RAG."
+      - name: contagem_tokens
+        description: "Quantidade de tokens ocupada pelo texto do fragmento higienizada via check_zero."
+      - name: fatos_relacionados
+        description: "Array de strings (TEXT[]) listando os códigos dos fatos canônicos vinculados ao fragmento."
+      - name: embedding
+        description: "Representação vetorial de 1024 dimensões (pgvector) utilizada na busca semântica."
+      - name: created_at
+        description: "Data e hora de inserção do fragmento de memória (watermark incremental)."

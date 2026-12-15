@@ -1,0 +1,47 @@
+version: 2
+
+models:
+  - name: runs_silver
+    description: >
+      Camada Silver de partidas (Runs). Padroniza o modo RAG e traduz o status da partida, desaninha os
+      4 indicadores do objeto JSONB utilizando a macro format_numeric (2 casas decimais) e calcula o
+      saldo consolidado de indicadores finais da partida.
+    columns:
+      - name: run_id
+        description: "Chave primária única da partida."
+        data_tests:
+          - unique
+          - not_null
+      - name: cenario_run
+        description: "Cenário inicial da partida ('BASE', 'GEADA', 'FRONTEIRA')."
+        data_tests:
+          - not_null
+      - name: modo_rag
+        description: "Código padronizado do braço experimental de RAG ('NO_RAG', 'SHAM_RAG', 'RAG')."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['NO_RAG', 'SHAM_RAG', 'RAG']
+      - name: status_run
+        description: "Status da partida traduzido para português ('VITORIA', 'DERROTA', 'EM ANDAMENTO', 'FINALIZADA')."
+        data_tests:
+          - not_null
+      - name: ultimo_turno_atingido
+        description: "Número inteiro do último turno alcançado pela partida (0 a 15)."
+      - name: indicadores
+        description: "Objeto JSONB com os indicadores da partida."
+      - name: economia
+        description: "Valor numérico (2 casas decimais via format_numeric) do indicador de Economia da partida."
+      - name: bem_estar
+        description: "Valor numérico (2 casas decimais via format_numeric) do indicador de Bem-Estar da partida."
+      - name: estabilidade
+        description: "Valor numérico (2 casas decimais via format_numeric) do indicador de Estabilidade da partida."
+      - name: apoio_popular
+        description: "Valor numérico (2 casas decimais via format_numeric) do indicador de Apoio Popular da partida."
+      - name: saldo_indicadores_final
+        description: "Soma consolidada dos 4 indicadores finais da partida arredondada em 2 casas decimais."
+      - name: data_inclusao
+        description: "Timestamp de processamento e inclusão do registro na camada Silver."
+      - name: updated_at
+        description: "Timestamp da última atualização da partida na origem."

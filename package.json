@@ -1,0 +1,45 @@
+{
+  "name": "imperia",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ImperIA • Simulador de governo com narrativa generativa e regras determinísticas.",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace @imperia/frontend",
+    "dev:front": "npm run dev --workspace @imperia/frontend",
+    "dev:back": "npm run dev --workspace @imperia/backend",
+    "build": "npm run build:shared && npm run build:backend && npm run build:frontend",
+    "build:shared": "npm run build --workspace @imperia/shared",
+    "build:backend": "npm run build --workspace @imperia/backend",
+    "build:frontend": "npm run build --workspace @imperia/frontend",
+    "lint": "npm run lint:shared && npm run lint:backend && npm run lint:frontend",
+    "lint:shared": "npm run lint --workspace @imperia/shared",
+    "lint:backend": "npm run lint --workspace @imperia/backend",
+    "lint:frontend": "npm run lint --workspace @imperia/frontend",
+    "typecheck": "npm run typecheck:shared && npm run typecheck:backend && npm run typecheck:frontend",
+    "typecheck:shared": "npm run typecheck --workspace @imperia/shared",
+    "typecheck:backend": "npm run typecheck --workspace @imperia/backend",
+    "typecheck:frontend": "npm run typecheck --workspace @imperia/frontend",
+    "docker:up": "docker compose up -d",
+    "docker:down": "docker compose down",
+    "docker:logs": "docker compose logs -f backend",
+    "db:migrate": "npm run prisma:migrate:deploy --workspace @imperia/backend",
+    "db:migrate:dev": "npm run prisma:migrate:dev --workspace @imperia/backend",
+    "db:migrate:status": "npm run prisma:migrate:status --workspace @imperia/backend",
+    "db:migrate:baseline": "npm run prisma:migrate:baseline --workspace @imperia/backend",
+    "db:studio": "npm run prisma:studio --workspace @imperia/backend",
+    "demo": "tsc --noEmit -p demo && node demo/build.mjs",
+    "test": "npm run build:shared && npm run test --workspace @imperia/backend"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.24.0",
+    "eslint": "^9.24.0",
+    "globals": "^15.15.0",
+    "typescript": "^5.8.2",
+    "typescript-eslint": "^8.28.0",
+    "esbuild": "0.27.4"
+  }
+}

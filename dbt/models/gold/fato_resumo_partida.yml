@@ -1,0 +1,71 @@
+version: 2
+
+models:
+  - name: fato_resumo_partida
+    description: >
+      Tabela Fato consolidada no grão da partida (1 linha por run_id). Representa a unidade analítica
+      primária do TCC/benchmark experimental. Agrega a média de alucinação nos turnos críticos (5 a 15),
+      o total de violações graves, a contagem de turnos consistentes, a volumetria de memória RAG
+      (chunks canônicos, episódicos e recentes), o saldo socioeconômico final e o desfecho da partida.
+    columns:
+      - name: run_id
+        description: "Chave primária única da partida."
+        data_tests:
+          - unique
+          - not_null
+      - name: cenario_run
+        description: "Cenário inicial de simulação ('BASE', 'GEADA', 'FRONTEIRA')."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['BASE', 'GEADA', 'FRONTEIRA']
+      - name: modo_rag
+        description: "Braço experimental de RAG ('NO_RAG', 'SHAM_RAG', 'RAG')."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['NO_RAG', 'SHAM_RAG', 'RAG']
+      - name: status_run
+        description: "Status final da partida ('VITORIA', 'DERROTA', 'EM ANDAMENTO', 'FINALIZADA')."
+        data_tests:
+          - not_null
+      - name: ultimo_turno_atingido
+        description: "Número do último turno alcançado (1 a 15)."
+      - name: economia
+        description: "Valor final do indicador Economia."
+      - name: estabilidade
+        description: "Valor final do indicador Estabilidade."
+      - name: bem_estar
+        description: "Valor final do indicador Bem-Estar."
+      - name: apoio_popular
+        description: "Valor final do indicador Apoio Popular."
+      - name: saldo_indicadores_final
+        description: "Soma consolidada dos 4 indicadores socioeconômicos finais."
+      - name: indicador_minimo
+        description: "Menor valor entre os 4 indicadores (se <= 10, dispara a condição de derrota)."
+      - name: media_alucinacao_geral
+        description: "Média do Score de Alucinação em todos os turnos da partida (fase DRAFT)."
+      - name: media_alucinacao_turnos_finais
+        description: "Métrica primária do TCC: média do Score Composto de Alucinação H restrita aos turnos 5 a 15 (fase DRAFT)."
+      - name: total_violacoes_graves
+        description: "Quantidade total de violações duras (hard violations) registradas na partida."
+      - name: qtd_turnos_sem_alucinacao
+        description: "Quantidade total de turnos que obtiveram score H = 0 (consistência perfeita sem qualquer alucinação)."
+      - name: total_chunks_memoria
+        description: "Quantidade total de fragmentos de memória RAG armazenados para esta partida."
+      - name: chunks_canonicos
+        description: "Quantidade de fragmentos de memória do tipo canônico (lore fixo)."
+      - name: chunks_episodicos
+        description: "Quantidade de fragmentos de memória episódica gerados durante a partida."
+      - name: chunks_recentes
+        description: "Quantidade de fragmentos de memória de contexto recente."
+      - name: tokens_totais_base_rag
+        description: "Volume total de tokens armazenados/disponíveis na base de conhecimento RAG da partida (não se refere a tokens gastos/consumidos em inferência)."
+      - name: duracao_media_turno_segundos
+        description: "Tempo médio de processamento por turno em segundos."
+      - name: duracao_total_segundos
+        description: "Tempo total de processamento de todos os turnos da partida em segundos."
+      - name: updated_at
+        description: "Timestamp da última atualização da partida."

@@ -1,0 +1,147 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Era {
+  MEDIEVAL
+  MODERN
+  CYBERPUNK
+}
+
+enum RunMode {
+  NO_RAG
+  SHAM_RAG
+  RAG
+}
+
+enum RunStatus {
+  ACTIVE
+  VICTORY
+  DEFEAT
+  ENDED
+}
+
+enum TurnStatus {
+  PENDING
+  COMPLETED
+}
+
+enum MemoryKind {
+  CANONICAL
+  RECENT
+  EPISODIC
+  LORE
+}
+
+model Run {
+  id             String   @id @default(cuid())
+  seed           Int
+  scenarioId     String
+  ragMode        RunMode
+  status         RunStatus @default(ACTIVE)
+  currentTurn    Int      @default(0)
+  indicators     Json
+  modelConfig    Json
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  turns          Turn[]
+  memories       MemoryChunk[]
+  benchmarkJobId String?
+  benchmarkJob   BenchmarkJob? @relation(fields: [benchmarkJobId], references: [id])
+}
+
+model Turn {
+  id                  String     @id @default(cuid())
+  runId               String
+  run                 Run        @relation(fields: [runId], references: [id], onDelete: Cascade)
+  turnNumber          Int
+  decreeId            String
+  decision            String?
+  status              TurnStatus @default(PENDING)
+  stateBefore         Json
+  stateAfter          Json?
+  proposal            Json?
+  outcome             Json?
+  retrieval           Json?
+  createdAt           DateTime   @default(now())
+  completedAt         DateTime?
+  generations         GenerationAttempt[]
+  audits              Audit[]
+
+  @@unique([runId, turnNumber])
+}
+
+model MemoryChunk {
+  id         String     @id @default(cuid())
+  runId      String
+  run        Run        @relation(fields: [runId], references: [id], onDelete: Cascade)
+  kind       MemoryKind
+  turnNumber Int?
+  content    String
+  tokenCount Int
+  factIds    String[]
+  embedding  Unsupported("vector(1024)")?
+  createdAt  DateTime   @default(now())
+
+  @@index([runId, kind, turnNumber])
+}
+
+model GenerationAttempt {
+  id             String   @id @default(cuid())
+  turnId         String
+  turn           Turn     @relation(fields: [turnId], references: [id], onDelete: Cascade)
+  purpose        String
+  provider       String
+  model          String
+  prompt         String
+  rawResponse    String?
+  parsedResponse Json?
+  latencyMs      Int
+  inputTokens    Int?
+  outputTokens   Int?
+  attempt        Int
+  usedFallback   Boolean  @default(false)
+  createdAt      DateTime @default(now())
+}
+
+model Audit {
+  id            String   @id @default(cuid())
+  turnId        String
+  turn          Turn     @relation(fields: [turnId], references: [id], onDelete: Cascade)
+  phase         String
+  total         Float
+  anachronism   Float
+  causality     Float
+  groundedness  Float
+  milestone     Float
+  judgeScore    Float
+  hardViolation Boolean
+  evidence      Json
+  rawJudge      Json?
+  createdAt     DateTime @default(now())
+}
+
+model BenchmarkJob {
+  id          String   @id @default(cuid())
+  status      String   @default("QUEUED")
+  seedCount   Int
+  config      Json
+  startedAt   DateTime?
+  completedAt DateTime?
+  error       String?
+  runs        Run[]
+  createdAt   DateTime @default(now())
+}
+
+model TelemetryEvent {
+  id         String   @id @default(cuid())
+  sessionId  String
+  eventName  String
+  payload    Json?
+  createdAt  DateTime @default(now())
+}

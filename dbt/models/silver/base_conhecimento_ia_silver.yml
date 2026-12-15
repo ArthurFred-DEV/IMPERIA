@@ -1,0 +1,34 @@
+version: 2
+
+models:
+  - name: base_conhecimento_ia_silver
+    description: >
+      Camada Silver da base de conhecimento e memória RAG (MemoryChunk). Padroniza os tipos de memória
+      ('CANONICO', 'EPISODICO', 'RECENTE', 'HISTORICA'), calcula o comprimento textual em caracteres e
+      contabiliza a quantidade de fatos históricos relacionados via array_length.
+    columns:
+      - name: memoria_id
+        description: "Chave primária única do fragmento de memória."
+        data_tests:
+          - unique
+          - not_null
+      - name: run_id
+        description: "Chave estrangeira referenciando a partida em runs_silver."
+        data_tests:
+          - not_null
+      - name: tipo_memoria
+        description: "Tipo de memória padronizado ('CANONICO', 'EPISODICO', 'RECENTE', 'HISTORICA')."
+      - name: numero_turno
+        description: "Turno em que a memória foi gerada."
+      - name: conteudo
+        description: "Texto integral do fragmento de memória."
+      - name: contagem_tokens
+        description: "Quantidade de tokens do fragmento de memória."
+      - name: tamanho_conteudo_caracteres
+        description: "Quantidade total de caracteres do texto da memória."
+      - name: qtd_fatos_relacionados
+        description: "Quantidade de fatos históricos canônicos associados ao fragmento no array fatos_relacionados."
+      - name: fatos_relacionados
+        description: "Lista (array) de identificadores de fatos canônicos associados ao trecho."
+      - name: data_inclusao
+        description: "Timestamp de processamento e inclusão do registro na camada Silver."

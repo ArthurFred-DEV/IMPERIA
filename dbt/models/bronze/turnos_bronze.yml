@@ -1,0 +1,42 @@
+version: 2
+
+models:
+  - name: turnos_bronze
+    description: >
+      Camada Bronze de turnos (Turns). Ingestão incremental da tabela bruta "Turn" com higienização
+      de strings (clean_string) e tradução das chaves dos objetos JSONB (estado_anterior, estado_posterior,
+      proposta e desfecho) para o português via rename_jsonb_keys.
+    columns:
+      - name: turno_id
+        description: "Identificador único do registro de turno (CUID)."
+        data_tests:
+          - unique
+          - not_null
+      - name: run_id
+        description: "Chave estrangeira que referencia a partida em runs_bronze."
+        data_tests:
+          - not_null
+      - name: numero_turno
+        description: "Número sequencial do turno dentro do ciclo da partida (1 a 15)."
+        data_tests:
+          - not_null
+      - name: decreto_id
+        description: "Código identificador do decreto apresentado no turno, higienizado em maiúsculas."
+      - name: decisao
+        description: "Decisão tomada pelo jogador ou política automática (APPROVE, NEGOTIATE, REJECT)."
+      - name: status_turno
+        description: "Status de conclusão do turno (PENDING ou COMPLETED)."
+      - name: estado_anterior
+        description: "Objeto JSONB com os 4 indicadores (economia, estabilidade, bem_estar, apoio_popular) antes da decisão do turno."
+      - name: estado_posterior
+        description: "Objeto JSONB com os 4 indicadores (economia, estabilidade, bem_estar, apoio_popular) após a resolução do turno."
+      - name: proposta
+        description: "Objeto JSONB da proposta apresentada no turno (titulo, descricao, reacao_guildas, reacao_assembleia, referencias_memoria, mensagem_governo)."
+      - name: desfecho
+        description: "Objeto JSONB do desfecho narrativo do turno (manchete, narrativa, reacao_guildas, reacao_assembleia, referencias_memoria)."
+      - name: recuperacao
+        description: "Array JSONB contendo os fragmentos de memória recuperados pelo mecanismo RAG no turno."
+      - name: created_at
+        description: "Data e hora de abertura do turno (watermark incremental)."
+      - name: completed_at
+        description: "Data e hora de finalização do turno."

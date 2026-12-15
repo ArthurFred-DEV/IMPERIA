@@ -1,0 +1,51 @@
+version: 2
+
+models:
+  - name: comunicacao_ia_silver
+    description: >
+      Camada Silver de comunicações da LLM (GenerationAttempt). Desaninha as 6 chaves do JSON de resposta
+      da IA (title/headline, description/narrative, governmentMessage, guildReaction, assemblyReaction e
+      memoryReferences) aplicando a macro to_upper, além de converter as métricas de performance (latencia_ms,
+      tokens_entrada, tokens_saida, numero_tentativa) para tipos numéricos inteiros.
+    columns:
+      - name: comunicacao_id
+        description: "Chave primária única do registro de comunicação com a IA."
+        data_tests:
+          - unique
+          - not_null
+      - name: turno_id
+        description: "Chave estrangeira referenciando o turno em turnos_silver."
+        data_tests:
+          - not_null
+      - name: objetivo
+        description: "Finalidade da requisição ('PROPOSTA DE LEI' ou 'CONSEQUENCIA')."
+      - name: provedor
+        description: "Nome do provedor de LLM ('GROQ', 'OLLAMA')."
+      - name: modelo
+        description: "Identificador técnico do modelo de linguagem utilizado (ex: llama-3.3-70b-versatile, qwen2.5)."
+      - name: titulo_resposta
+        description: "Título ou manchete extraído da chave 'title' (ou 'headline') da resposta da IA, padronizado via macro to_upper."
+      - name: descricao_resposta
+        description: "Descrição ou narrativa extraída da chave 'description' (ou 'narrative') da resposta da IA, padronizada via macro to_upper."
+      - name: mensagem_governo_resposta
+        description: "Mensagem do governo extraída da chave 'governmentMessage' da resposta da IA, padronizada via macro to_upper."
+      - name: reacao_guildas_resposta
+        description: "Reação das guildas extraída da chave 'guildReaction' da resposta da IA, padronizada via macro to_upper."
+      - name: reacao_assembleia_resposta
+        description: "Reação da assembleia extraída da chave 'assemblyReaction' da resposta da IA, padronizada via macro to_upper."
+      - name: referencias_memoria_resposta
+        description: "Referências de memória extraídas da chave 'memoryReferences' da resposta da IA, padronizadas via macro to_upper."
+      - name: resposta_bruta
+        description: "String JSON original retornada pela LLM."
+      - name: latencia_ms
+        description: "Tempo de resposta da chamada à LLM em milissegundos convertido para INTEGER."
+      - name: tokens_entrada
+        description: "Quantidade de tokens no prompt de entrada convertido para INTEGER."
+      - name: tokens_saida
+        description: "Quantidade de tokens na resposta gerada convertido para INTEGER."
+      - name: numero_tentativa
+        description: "Número da tentativa de geração naquele turno e objetivo convertido para INTEGER."
+      - name: usou_fallback
+        description: "Flag booleana indicando se a resposta final precisou recorrer ao texto determinístico de segurança."
+      - name: data_inclusao
+        description: "Timestamp de processamento e inclusão do registro na camada Silver."

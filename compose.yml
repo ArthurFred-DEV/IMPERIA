@@ -1,0 +1,138 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+
+    restart: unless-stopped
+    env_file:
+      - .env
+
+    volumes:
+      - imperia-postgres-data:/var/lib/postgresql/data
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U imperia -d imperia"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+
+    restart: unless-stopped
+    volumes:
+      - imperia-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  ollama:
+    image: ollama/ollama:latest
+
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:11434:11434"
+    environment:
+      # Narrador + juiz carregados juntos na GPU durante o benchmark.
+      OLLAMA_MAX_LOADED_MODELS: 3
+      OLLAMA_NUM_PARALLEL: 1
+    volumes:
+      - imperia-ollama-data:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+
+  ollama-init:
+    image: ollama/ollama:latest
+
+    restart: "no"
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+      JUDGE_PROVIDER: ${JUDGE_PROVIDER:-OLLAMA}
+      OLLAMA_JUDGE_MODEL: ${OLLAMA_JUDGE_MODEL:-qwen2.5:7b-instruct-q4_K_M}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2:3b}
+      OLLAMA_EMBEDDING_MODEL: ${OLLAMA_EMBEDDING_MODEL:-bge-m3:latest}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        ollama pull "$$OLLAMA_MODEL"
+        ollama pull "$$OLLAMA_EMBEDDING_MODEL"
+        if [ "$$JUDGE_PROVIDER" = "OLLAMA" ]; then
+          ollama pull "$$OLLAMA_JUDGE_MODEL"
+        fi
+    depends_on:
+      ollama:
+        condition: service_healthy
+
+  backend:
+    build:
+      context: .
+      dockerfile: apps/backend/Dockerfile
+
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      # O backend roda na rede Docker; localhost apontaria para ele mesmo.
+      OLLAMA_BASE_URL: http://ollama:11434
+
+    working_dir: /app
+    command: >
+      sh -c "npm run prisma:generate --workspace @imperia/backend &&
+      npm run prisma:migrate:deploy --workspace @imperia/backend &&
+      npm run dev --workspace @imperia/backend"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      ollama-init:
+        condition: service_completed_successfully
+
+  frontend:
+    build:
+      context: .
+      dockerfile: apps/frontend/Dockerfile
+
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5173:5173"
+    environment:
+      # Dentro da rede Docker o proxy do Vite alcança o serviço pelo nome.
+      BACKEND_INTERNAL_URL: http://backend:3000
+    working_dir: /app
+    command: >
+      sh -c "npm run dev --workspace @imperia/frontend -- --host 0.0.0.0 --port 5173"
+    depends_on:
+      - backend
+
+  mage:
+    profiles: ["analytics"]
+    image: mageai/mageai:latest
+
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      USER_CODE_PATH: /home/src/imperia_analytics
+      REQUIRE_USER_AUTHENTICATION: 0
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+    ports:
+      - "127.0.0.1:6789:6789"
+    volumes:
+      - ./mage_data:/home/src
+      - ./dbt:/home/src/imperia_analytics/dbt
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+
+volumes:
+  imperia-postgres-data:
+  imperia-redis-data:
+  imperia-ollama-data:

@@ -1,0 +1,13 @@
+.git
+node_modules
+**/node_modules
+.pnpm-store
+dist
+.vite
+coverage
+*.log
+.env
+.env.*
+**/.env*
+artifacts_tcc/
+docs/

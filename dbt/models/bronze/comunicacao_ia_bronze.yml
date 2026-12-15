@@ -1,0 +1,42 @@
+version: 2
+
+models:
+  - name: comunicacao_ia_bronze
+    description: >
+      Camada Bronze de tentativas de geração e comunicação com LLMs (GenerationAttempt). Registra cada
+      chamada feita aos provedores de IA (Groq/Ollama), preservando prompts, respostas, latência, consumo
+      de tokens e acionamento de fallback.
+    columns:
+      - name: comunicacao_id
+        description: "Identificador único da tentativa de geração junto à LLM (CUID)."
+        data_tests:
+          - unique
+          - not_null
+      - name: turno_id
+        description: "Chave estrangeira que referencia o turno associado em turnos_bronze."
+        data_tests:
+          - not_null
+      - name: objetivo
+        description: "Finalidade da geração traduzida ('PROPOSTA DE LEI' para PROPOSAL e 'CONSEQUENCIA' para OUTCOME)."
+      - name: provedor
+        description: "Nome higienizado do provedor de inferência utilizado (ex: GROQ, OLLAMA)."
+      - name: modelo
+        description: "Identificador técnico do modelo de linguagem utilizado na chamada."
+      - name: prompt
+        description: "Texto integral enviado como prompt de entrada para a LLM."
+      - name: resposta_bruta
+        description: "Texto bruto retornado pela LLM antes da validação de schema."
+      - name: resposta_processada
+        description: "Objeto JSONB validado e estruturado após parsing da resposta."
+      - name: latencia_ms
+        description: "Tempo de resposta da chamada em milissegundos higienizado via check_zero."
+      - name: tokens_entrada
+        description: "Quantidade de tokens contabilizados no prompt de entrada higienizada via check_zero."
+      - name: tokens_saida
+        description: "Quantidade de tokens gerados na conclusão de saída higienizada via check_zero."
+      - name: numero_tentativa
+        description: "Número ordinal da tentativa de geração higienizado via check_zero."
+      - name: usou_fallback
+        description: "Flag booleana indicando se foi utilizado o fallback determinístico."
+      - name: created_at
+        description: "Data e hora da chamada de geração (watermark incremental)."
