@@ -4,7 +4,7 @@
 
 No primeiro turno, o conselho propõe uma feira popular. Os moradores querem preços menores, mas as guildas resistem à perda de seus monopólios. Você pode aprovar, negociar ou rejeitar a proposta. O jornal mostra o que mudou e o próximo decreto chega à mesa.
 
-[Baixar a demo offline](https://github.com/ArthurFred-DEV/IMPERIA/raw/refs/heads/main/demo/ImperIA.html) · [Conhecer a interface](docs/gabinete.md) · [Ver os resultados do TCC](docs/resultados.md)
+[Jogar offline](#experimente-o-gabinete) · [Conhecer a interface](docs/gabinete.md) · [Ver os resultados do TCC](docs/resultados.md)
 
 ![Ilustração do gabinete com o decreto sobre a mesa](apps/frontend/public/assets/gabinete.jpg)
 
@@ -20,7 +20,9 @@ Sou [Arthur Rodrigues Frederico](https://github.com/ArthurFred-Gamer). Trabalhei
 
 ## Experimente o gabinete
 
-Baixe o [arquivo da demonstração](https://github.com/ArthurFred-DEV/IMPERIA/raw/refs/heads/main/demo/ImperIA.html) e abra `ImperIA.html` no navegador. Clique no papel sobre a mesa, escolha uma resposta e confira os quatro indicadores no jornal. **Demo local · Reiniciar** volta ao primeiro turno.
+1. Abra [ImperIA.html](demo/ImperIA.html) e clique na seta de download **↓** no canto superior direito do arquivo no GitHub. O botão **Download raw file** funciona mesmo quando o arquivo é grande demais para a prévia.
+2. Abra o arquivo baixado no navegador. A partida funciona offline, sem instalação.
+3. Clique no papel sobre a mesa, escolha uma resposta e confira os quatro indicadores no jornal. **Demo local · Reiniciar** volta ao primeiro turno.
 
 Para gerar a demonstração a partir do código, use **Node.js 22** e npm na raiz do projeto.
 
